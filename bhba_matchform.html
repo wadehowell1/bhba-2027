@@ -210,6 +210,12 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 15% 0%,rgb
 <input type="file" id="photo-input" accept="image/jpeg,image/png" style="display:none" onchange="handlePhotoUpload(event)">
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ═══════════════════════════════════════════════════
 // FIBA JERSEY VALIDATION (Art.2 — No digit may exceed 5)
 // Valid: 0–5, 10–15, 20–25, 30–35, 40–45, 50–55
@@ -422,18 +428,18 @@ function renderMatchList(){
     const subs=S.subs().filter(s=>s.matchId===m.id);
     const hSub=subs.some(s=>s.teamName===m.homeTeam),aSub=subs.some(s=>s.teamName===m.awayTeam);
     return`<div class="match-item">
-      <div class="mi-teams">${m.homeTeam} <span style="color:var(--lgrey)">vs</span> ${m.awayTeam}</div>
-      <div class="mi-meta">${m.gid} · ${new Date(m.matchDate).toLocaleString()} · ${m.venue||'TBC'}</div>
-      <div class="mi-meta">Commissioner: ${m.commissioner||'—'} · Table Official: ${m.tableOff||'—'}</div>
+      <div class="mi-teams">${esc(m.homeTeam)} <span style="color:var(--lgrey)">vs</span> ${esc(m.awayTeam)}</div>
+      <div class="mi-meta">${esc(m.gid)} · ${new Date(m.matchDate).toLocaleString()} · ${esc(m.venue||'TBC')}</div>
+      <div class="mi-meta">Commissioner: ${esc(m.commissioner||'—')} · Table Official: ${esc(m.tableOff||'—')}</div>
       <span class="mi-status ${st.cls}">${st.label}</span>
       <div style="font-size:10px;color:var(--lgrey);margin-top:4px">
-        ${hSub?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'} ${m.homeTeam}&nbsp;|&nbsp;
-        ${aSub?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'} ${m.awayTeam}
+        ${hSub?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'} ${esc(m.homeTeam)}&nbsp;|&nbsp;
+        ${aSub?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'} ${esc(m.awayTeam)}
       </div>
       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
         ${st.code==='open'||st.code==='closed'||st.code==='official'
-          ?`<a href="bhba_matchform.html?match=${m.id}&tab=form" style="background:var(--blue);color:#fff;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none">📋 Open Match Form →</a>`:''}
-        <button class="btn btn-sm btn-red" onclick="deleteMatch('${m.id}')">Delete</button>
+          ?`<a href="bhba_matchform.html?match=${encodeURIComponent(m.id)}&tab=form" style="background:var(--blue);color:#fff;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none">📋 Open Match Form →</a>`:''}
+        <button class="btn btn-sm btn-red" onclick="deleteMatch('${escJs(m.id)}')">Delete</button>
       </div>
     </div>`;
   }).join('');
@@ -490,14 +496,14 @@ function renderRosterPlayers(){
       <div class="rp-header">
         <div class="rp-photo-area" onclick="openPhotoUpload(${i})">
           ${p.photoDataUrl
-            ?`<img class="rp-photo" src="${p.photoDataUrl}" alt="${displayName}">`
-            :`<div class="rp-photo" style="display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;background:${bg}">${init}</div>`}
+            ?`<img class="rp-photo" src="${esc(p.photoDataUrl)}" alt="${esc(displayName)}">`
+            :`<div class="rp-photo" style="display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;background:${bg}">${esc(init)}</div>`}
           <div class="rp-photo-overlay"><span style="font-size:20px">📷</span></div>
         </div>
         <div class="rp-info">
-          <div class="rp-name">${displayName}</div>
-          <div class="rp-sub">#${p.jersey||'?'} ${p.sex?'· '+p.sex:''} ${p.isNBL?'· <span style="color:var(--red)">★ NBL</span>':''}</div>
-          ${!jerseyOk?`<div style="font-size:10px;color:var(--red)">⛔ Invalid FIBA jersey #${p.jersey}</div>`:''}
+          <div class="rp-name">${esc(displayName)}</div>
+          <div class="rp-sub">#${esc(p.jersey||'?')} ${esc(p.sex?'· '+p.sex:'')} ${p.isNBL?'· <span style="color:var(--red)">★ NBL</span>':''}</div>
+          ${!jerseyOk?`<div style="font-size:10px;color:var(--red)">⛔ Invalid FIBA jersey #${esc(p.jersey)}</div>`:''}
         </div>
         <button style="background:none;border:none;color:var(--red);cursor:pointer;font-size:18px;padding:4px" onclick="removeRosterPlayer(${i})">✕</button>
       </div>
@@ -505,17 +511,17 @@ function renderRosterPlayers(){
       <div style="display:flex;gap:6px;margin-bottom:6px">
         <div class="fg" style="width:70px;margin:0">
           <label>Jersey # <span style="color:var(--red)">*</span></label>
-          <input type="text" value="${p.jersey}" maxlength="3" style="text-align:center;${!jerseyOk&&p.jersey?'border-color:var(--red)':''}"
+          <input type="text" value="${esc(p.jersey)}" maxlength="3" style="text-align:center;${!jerseyOk&&p.jersey?'border-color:var(--red)':''}"
             oninput="rosterPlayers[${i}].jersey=this.value;renderRosterPlayers()"
             placeholder="e.g.5">
         </div>
         <div class="fg" style="flex:1;margin:0">
           <label>First Name <span style="color:var(--red)">*</span></label>
-          <input type="text" value="${p.firstName||''}" oninput="rosterPlayers[${i}].firstName=this.value;rosterPlayers[${i}].name=(rosterPlayers[${i}].firstName+' '+rosterPlayers[${i}].lastName).trim();renderRosterPlayers()" placeholder="First name">
+          <input type="text" value="${esc(p.firstName||'')}" oninput="rosterPlayers[${i}].firstName=this.value;rosterPlayers[${i}].name=(rosterPlayers[${i}].firstName+' '+rosterPlayers[${i}].lastName).trim();renderRosterPlayers()" placeholder="First name">
         </div>
         <div class="fg" style="flex:1;margin:0">
           <label>Last Name <span style="color:var(--red)">*</span></label>
-          <input type="text" value="${p.lastName||''}" oninput="rosterPlayers[${i}].lastName=this.value;rosterPlayers[${i}].name=(rosterPlayers[${i}].firstName+' '+rosterPlayers[${i}].lastName).trim();renderRosterPlayers()" placeholder="Last name">
+          <input type="text" value="${esc(p.lastName||'')}" oninput="rosterPlayers[${i}].lastName=this.value;rosterPlayers[${i}].name=(rosterPlayers[${i}].firstName+' '+rosterPlayers[${i}].lastName).trim();renderRosterPlayers()" placeholder="Last name">
         </div>
       </div>
       <!-- Row 2: Sex + Contract Type + NBL -->
@@ -545,11 +551,11 @@ function renderRosterPlayers(){
       <div style="display:flex;gap:6px;margin-bottom:6px">
         <div class="fg" style="flex:1;margin:0">
           <label>Employment Start Date <span style="color:var(--red)">*</span></label>
-          <input type="date" value="${p.employmentStartDate||''}" onchange="rosterPlayers[${i}].employmentStartDate=this.value;renderRosterPlayers()">
+          <input type="date" value="${esc(p.employmentStartDate||'')}" onchange="rosterPlayers[${i}].employmentStartDate=this.value;renderRosterPlayers()">
         </div>
         ${p.contractType==='fixed-term'?`<div class="fg" style="flex:1;margin:0">
           <label>Contract End Date <span style="color:var(--red)">*</span></label>
-          <input type="date" value="${p.contractEndDate||''}" onchange="rosterPlayers[${i}].contractEndDate=this.value;renderRosterPlayers()">
+          <input type="date" value="${esc(p.contractEndDate||'')}" onchange="rosterPlayers[${i}].contractEndDate=this.value;renderRosterPlayers()">
         </div>`:''}
       </div>
       <!-- Row 4: NBL Team (only if NBL checked) -->
@@ -557,13 +563,13 @@ function renderRosterPlayers(){
         <label>NBL Team <span style="color:var(--red)">*</span></label>
         <select onchange="rosterPlayers[${i}].nblTeam=this.value">
           <option value="">— Select NBL Team —</option>
-          ${nblTeams.map(t=>`<option value="${t}" ${p.nblTeam===t?'selected':''}>${t}</option>`).join('')}
+          ${nblTeams.map(t=>`<option value="${esc(t)}" ${p.nblTeam===t?'selected':''}>${esc(t)}</option>`).join('')}
         </select>
       </div>`:''}
       <!-- Errors -->
-      ${empErr?`<div style="font-size:10px;color:var(--red);background:rgba(192,57,43,.1);padding:6px 8px;border-radius:4px;margin-bottom:4px">⛔ ${empErr}</div>`:''}
+      ${empErr?`<div style="font-size:10px;color:var(--red);background:rgba(192,57,43,.1);padding:6px 8px;border-radius:4px;margin-bottom:4px">⛔ ${esc(empErr)}</div>`:''}
       ${!p.photoDataUrl?'<div style="font-size:10px;color:var(--warn);margin-top:4px">⚠ Photo required — tap avatar to upload</div>':''}
-      ${!jerseyOk&&p.jersey?`<div style="font-size:10px;color:var(--red);margin-top:2px">⛔ #${p.jersey} is not a valid FIBA jersey number. Valid: 0–5, 10–15, 20–25, 30–35, 40–45, 50–55</div>`:''}
+      ${!jerseyOk&&p.jersey?`<div style="font-size:10px;color:var(--red);margin-top:2px">⛔ #${esc(p.jersey)} is not a valid FIBA jersey number. Valid: 0–5, 10–15, 20–25, 30–35, 40–45, 50–55</div>`:''}
     </div>`;
   }).join('');
 }
@@ -686,12 +692,12 @@ function loadMatchForm(){
     ${st.code==='closed'&&existingSub?'<div class="alert alert-locked">🔒 Form closed — 30 minutes to match. Lineup is locked.</div>':''}
     ${nbl>=2?'<div class="alert alert-warn">⚠ 2 NBL players selected — this is the maximum permitted on court simultaneously (Art.4.1c).</div>':''}
     <div class="card">
-      <div class="card-title">${match.homeTeam} <span style="color:var(--lgrey)">vs</span> ${match.awayTeam}</div>
-      <div style="font-size:12px;color:var(--lgrey)">${match.gid} · ${new Date(match.matchDate).toLocaleString()} · ${match.venue||'TBC'}</div>
+      <div class="card-title">${esc(match.homeTeam)} <span style="color:var(--lgrey)">vs</span> ${esc(match.awayTeam)}</div>
+      <div style="font-size:12px;color:var(--lgrey)">${esc(match.gid)} · ${new Date(match.matchDate).toLocaleString()} · ${esc(match.venue||'TBC')}</div>
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div class="card-title" style="margin:0">Select Players — ${teamName}</div>
+        <div class="card-title" style="margin:0">Select Players — ${esc(teamName)}</div>
         <div style="font-size:11px;color:var(--lgrey)">Tap to select</div>
       </div>
       <div class="sel-counter">
@@ -710,7 +716,7 @@ function loadMatchForm(){
       <div class="lineup-section"><h4>Starting 3</h4><div id="ls-starters">${renderLineup(starters,roster.players)}</div></div>
       ${subs.length?`<div class="lineup-section"><h4>Substitutes (${subs.length})</h4>${renderLineup(subs,roster.players)}</div>`:''}
     </div>
-    ${isOpen?`<button class="btn btn-gold" onclick="submitLineup('${matchId}','${teamName}')">✅ Submit Lineup</button>`:''}`;
+    ${isOpen?`<button class="btn btn-gold" onclick="submitLineup('${escJs(matchId)}','${escJs(teamName)}')">✅ Submit Lineup</button>`:''}`;
     renderPlayerGrid(roster.players,isOpen,match);
   }
 
@@ -732,12 +738,12 @@ function renderPlayerGrid(players,isOpen,match){
     const init=p.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
     const bgs=['#2980B9','#8E44AD','#27AE60','#C0392B','#E67E22'];
     const bg=bgs[players.indexOf(p)%5];
-    return`<div class="player-card ${cls}${!isOpen?' locked':''}" onclick="${isOpen?`togglePlayer('${p.id}')`:''}" title="${p.name}">
-      <span class="pc-jersey">#${p.jersey}</span>
+    return`<div class="player-card ${cls}${!isOpen?' locked':''}" onclick="${isOpen?`togglePlayer('${escJs(p.id)}')`:''}" title="${esc(p.name)}">
+      <span class="pc-jersey">#${esc(p.jersey)}</span>
       ${p.isNBL?'<span class="pc-nbl">NBL</span>':''}
-      ${p.photoDataUrl?`<img class="pc-photo" src="${p.photoDataUrl}" alt="${p.name}">`
-        :`<div class="pc-photo-placeholder" style="background:${bg}">${init}</div>`}
-      <div class="pc-name">${p.name}</div>
+      ${p.photoDataUrl?`<img class="pc-photo" src="${esc(p.photoDataUrl)}" alt="${esc(p.name)}">`
+        :`<div class="pc-photo-placeholder" style="background:${bg}">${esc(init)}</div>`}
+      <div class="pc-name">${esc(p.name)}</div>
       <div class="pc-role">${idx>=0&&idx<3?'Starter':idx>=3?'Sub':'—'}</div>
       <span class="pc-check"></span>
     </div>`;
@@ -752,10 +758,10 @@ function renderLineup(ids,players){
     const bg=['#2980B9','#8E44AD','#27AE60','#C0392B','#E67E22'][i%5];
     return`<div class="lineup-row">
       <span class="lr-num">${i+1}</span>
-      ${p.photoDataUrl?`<img class="lr-photo" src="${p.photoDataUrl}">`
-        :`<div class="lr-photo" style="display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:${bg};color:#fff">${init}</div>`}
-      <span class="lr-name">${p.name}</span>
-      <span class="lr-jersey">#${p.jersey}</span>
+      ${p.photoDataUrl?`<img class="lr-photo" src="${esc(p.photoDataUrl)}">`
+        :`<div class="lr-photo" style="display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:${bg};color:#fff">${esc(init)}</div>`}
+      <span class="lr-name">${esc(p.name)}</span>
+      <span class="lr-jersey">#${esc(p.jersey)}</span>
       ${p.isNBL?'<span class="lr-nbl">★NBL</span>':''}
     </div>`;
   }).join('');
@@ -836,14 +842,14 @@ function loadOfficialPanel(){
 
   el.innerHTML=`
   <div class="card">
-    <div class="card-title">${match.homeTeam} vs ${match.awayTeam}</div>
-    <div style="font-size:12px;color:var(--lgrey)">${match.gid} · ${new Date(match.matchDate).toLocaleString()} · ${match.venue||'TBC'}</div>
+    <div class="card-title">${esc(match.homeTeam)} vs ${esc(match.awayTeam)}</div>
+    <div style="font-size:12px;color:var(--lgrey)">${esc(match.gid)} · ${new Date(match.matchDate).toLocaleString()} · ${esc(match.venue||'TBC')}</div>
     <div class="alert alert-success" style="margin-top:8px">✓ Official panel active.</div>
   </div>
   ${[{team:match.homeTeam,sub:homeSub},{team:match.awayTeam,sub:awaySub}].map(({team,sub})=>{
     const roster=S.rosters().find(r=>r.teamName===team);
     return`<div class="official-card">
-      <div class="oc-title">✅ ${team} — Official Confirmation</div>
+      <div class="oc-title">✅ ${esc(team)} — Official Confirmation</div>
       ${!sub?'<div class="alert alert-warn">Manager has not yet submitted a lineup.</div>':''}
       ${sub&&roster?`<div style="font-size:11px;color:var(--lgrey);margin-bottom:8px">Manager submitted ${sub.selectedPlayers.length} player(s) · Tap to confirm/remove</div>
       <div class="player-grid">
@@ -851,11 +857,11 @@ function loadOfficialPanel(){
           const isConf=(ofConfirmed[team]||[]).includes(p.id);
           const init=p.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
           const bg=['#2980B9','#8E44AD','#27AE60','#C0392B','#E67E22'][roster.players.indexOf(p)%5];
-          return`<div class="player-card ${isConf?'confirmed':''}" onclick="toggleOfficialConf('${team}','${p.id}','${matchId}')">
-            <span class="pc-jersey">#${p.jersey}</span>
+          return`<div class="player-card ${isConf?'confirmed':''}" onclick="toggleOfficialConf('${escJs(team)}','${escJs(p.id)}','${escJs(matchId)}')">
+            <span class="pc-jersey">#${esc(p.jersey)}</span>
             ${p.isNBL?'<span class="pc-nbl">NBL</span>':''}
-            ${p.photoDataUrl?`<img class="pc-photo" src="${p.photoDataUrl}">`:`<div class="pc-photo-placeholder" style="background:${bg}">${init}</div>`}
-            <div class="pc-name">${p.name}</div>
+            ${p.photoDataUrl?`<img class="pc-photo" src="${esc(p.photoDataUrl)}">`:`<div class="pc-photo-placeholder" style="background:${bg}">${esc(init)}</div>`}
+            <div class="pc-name">${esc(p.name)}</div>
             <div class="pc-role">${sub.starters.includes(p.id)?'Starter':'Sub'}</div>
             <span class="pc-check"></span>
           </div>`;
@@ -866,8 +872,8 @@ function loadOfficialPanel(){
   }).join('')}
   <div class="card">
     <div class="card-title">🖊 Official Notes</div>
-    <div class="fg"><textarea id="of-notes" rows="3" placeholder="Lineup changes, late arrivals, rule observations…">${existingOf?.notes||''}</textarea></div>
-    <button class="btn btn-gold" onclick="saveOfficialConfirmation('${matchId}')">✅ Save Confirmation</button>
+    <div class="fg"><textarea id="of-notes" rows="3" placeholder="Lineup changes, late arrivals, rule observations…">${esc(existingOf?.notes||'')}</textarea></div>
+    <button class="btn btn-gold" onclick="saveOfficialConfirmation('${escJs(matchId)}')">✅ Save Confirmation</button>
   </div>`;
 }
 

@@ -310,6 +310,12 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 15% 0%,rgb
 <div id="toast"></div>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ═══════════════════════════════════════════════════
 // PRE-LOADED TEMPLATES
 // ═══════════════════════════════════════════════════
@@ -657,13 +663,13 @@ function renderLibrary(){
 }
 
 function renderTplCard(t){
-  return `<div class="tpl-card" id="tplc-${t.id}">
-    <div class="tpl-header" onclick="toggleTpl('${t.id}')">
+  return `<div class="tpl-card" id="tplc-${esc(t.id)}">
+    <div class="tpl-header" onclick="toggleTpl('${escJs(t.id)}')">
       <div>
-        <div class="tpl-id">${t.id}${t.isSystem?' · SYSTEM':''}  · v${t.version||'1.0'}</div>
-        <div class="tpl-title">${t.title}</div>
-        <span class="tpl-cat cat-${t.category}">${t.category.toUpperCase()}</span>
-        ${t.module?`<span style="font-size:10px;color:var(--lgrey);margin-left:6px">${t.module}</span>`:''}
+        <div class="tpl-id">${esc(t.id)}${t.isSystem?' · SYSTEM':''}  · v${esc(t.version||'1.0')}</div>
+        <div class="tpl-title">${esc(t.title)}</div>
+        <span class="tpl-cat cat-${esc(t.category)}">${esc(t.category.toUpperCase())}</span>
+        ${t.module?`<span style="font-size:10px;color:var(--lgrey);margin-left:6px">${esc(t.module)}</span>`:''}
       </div>
       <div style="font-size:18px;color:var(--lgrey)">▼</div>
     </div

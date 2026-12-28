@@ -971,6 +971,8 @@ function doRegister(){
     err.textContent='Password must be at least 8 characters with 1 uppercase letter and 1 number.';err.style.display='block';return;
   }
   if(!selectedRole){err.textContent='Please select a primary role.';err.style.display='block';return;}
+  // SEC-04b: enforce the self-registration allowlist here, not only in the role grid.
+  if(!SELF_REGISTER_ROLES.includes(selectedRole)){err.textContent='This role cannot be self-registered. Please choose another role.';err.style.display='block';return;}
   const users=getUsers();
   if(users[email]){err.textContent='An account with this email already exists. Please sign in.';err.style.display='block';return;}
   users[email]={

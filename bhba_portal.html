@@ -335,6 +335,12 @@ footer a{color:var(--gold);text-decoration:none}
 <div id="toast"></div>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ═══════════════════════════════════════════════
 // NBL TEAMS — Canonical list, seeded once, editable by approved exec
 // Source: Jamaica Basketball (JABA/WBA) 2001–2026
@@ -404,7 +410,7 @@ function updateLoginUI(u,role){
   const rdesc=document.getElementById('role-desc');
   const ql=document.getElementById('quick-links');
   if(!u)return;
-  document.getElementById('login-status').innerHTML=`👤 <strong>${u.name||u.email}</strong>`;
+  document.getElementById('login-status').innerHTML=`👤 <strong>${esc(u.name||u.email)}</strong>`;
   document.getElementById('login-role').textContent=role==='exec'?'BHBA Executive':role==='team'?'Team Access':'Standard Access';
 
   if(role==='exec'){
@@ -480,7 +486,7 @@ function loadAlerts(){
       const byTeam={};
       unpaid.forEach(f=>{byTeam[f.teamName]=(byTeam[f.teamName]||0)+(f.amount||0);});
       Object.entries(byTeam).forEach(([team,amt])=>{
-        alerts.push({type:'danger',msg:`🚨 <strong>${team}</strong> has JMD $${amt.toLocaleString()} in unpaid fines — <strong>No Pay, No Play</strong> applies`});
+        alerts.push({type:'danger',msg:`🚨 <strong>${esc(team)}</strong> has JMD $${amt.toLocaleString()} in unpaid fines — <strong>No Pay, No Play</strong> applies`});
       });
     }
 
@@ -536,10 +542,10 @@ function loadMatchPreview(){
     const dt=new Date(m.matchDate);
     const formOpen=dt.getTime()-new Date().getTime()>30*60000&&new Date().getTime()>dt.getTime()-5*24*3600000;
     return `<div class="match-preview">
-      <div class="mp-teams">${m.homeTeam} <span style="color:var(--gold)">vs</span> ${m.awayTeam}</div>
-      <div class="mp-meta">${m.gid||''} · ${dt.toLocaleDateString()} ${dt.toLocaleTimeString([],"1")} · ${m.venue||'TBC'}</div>
+      <div class="mp-teams">${esc(m.homeTeam)} <span style="color:var(--gold)">vs</span> ${esc(m.awayTeam)}</div>
+      <div class="mp-meta">${esc(m.gid||'')} · ${dt.toLocaleDateString()} ${dt.toLocaleTimeString([],"1")} · ${esc(m.venue||'TBC')}</div>
       <span class="mp-status ${statusCls}">${statusLabel}</span>
-      ${formOpen?`<a href="bhba_matchform.html?match=${m.id}&tab=matchform" style="font-size:11px;color:var(--blue);text-decoration:none;white-space:nowrap">📝 Open Form →</a>`:''}
+      ${formOpen?`<a href="bhba_matchform.html?match=${encodeURIComponent(m.id)}&tab=matchform" style="font-size:11px;color:var(--blue);text-decoration:none;white-space:nowrap">📝 Open Form →</a>`:''}
     </div>`;
   }).join('');
 }
@@ -553,7 +559,7 @@ function loadFinesPreview(){
   const finance=S.finance().filter(f=>f.type==='fine'&&f.status==='unpaid').slice(0,6);
   if(!finance.length){el.innerHTML='<div style="font-size:12px;color:var(--green)">✅ No outstanding fines</div>';return;}
   el.innerHTML=finance.map(f=>`<div class="fine-row">
-    <div><div class="fine-team">${f.teamName||'Unknown Team'}</div><div style="font-size:10px;color:var(--lgrey)">${f.description||f.type} · ${new Date(f.createdAt).toLocaleDateString()}</div></div>
+    <div><div class="fine-team">${esc(f.teamName||'Unknown Team')}</div><div style="font-size:10px;color:var(--lgrey)">${esc(f.description||f.type)} · ${new Date(f.createdAt).toLocaleDateString()}</div></div>
     <div style="display:flex;align-items:center;gap:10px">
       <div class="fine-amount">$${(f.amount||0).toLocaleString()}</div>
       <span class="fine-status fs-unpaid">UNPAID</span>

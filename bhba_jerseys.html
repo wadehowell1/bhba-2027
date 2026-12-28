@@ -260,6 +260,12 @@ input[type=color]{width:36px;height:36px;padding:0;border:none;background:none;c
 <div id="toast"></div>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ═══════════════════════════════════════════════════
 // COLOUR SCIENCE — CIELAB Delta E
 // Perceptual colour distance: Delta E < 10 = definite clash
@@ -341,10 +347,10 @@ function getHex(id){return document.getElementById(`h-${id}`).value.trim();}
 
 function updatePreviews(){
   const strip=document.getElementById('primary-preview-strip');
-  strip.innerHTML=COLOUR_KEYS.map(k=>`<div style="flex:1;background:${getHex(k)};position:relative"><div style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:8px;background:rgba(0,0,0,.4);color:#fff;padding:1px">${k.charAt(0).toUpperCase()+k.slice(1)}</div></div>`).join('');
+  strip.innerHTML=COLOUR_KEYS.map(k=>`<div style="flex:1;background:${esc(getHex(k))};position:relative"><div style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:8px;background:rgba(0,0,0,.4);color:#fff;padding:1px">${k.charAt(0).toUpperCase()+k.slice(1)}</div></div>`).join('');
   if(document.getElementById('reverse-section').style.display!=='none'){
     const rstrip=document.getElementById('reverse-preview-strip');
-    rstrip.innerHTML=REV_KEYS.map(k=>`<div style="flex:1;background:${getHex(k)};position:relative"><div style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:8px;background:rgba(0,0,0,.4);color:#fff;padding:1px">${k.replace('rev-','').charAt(0).toUpperCase()+k.replace('rev-','').slice(1)}</div></div>`).join('');
+    rstrip.innerHTML=REV_KEYS.map(k=>`<div style="flex:1;background:${esc(getHex(k))};position:relative"><div style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:8px;background:rgba(0,0,0,.4);color:#fff;padding:1px">${k.replace('rev-','').charAt(0).toUpperCase()+k.replace('rev-','').slice(1)}</div></div>`).join('');
   }
 }
 updatePreviews();
@@ -395,7 +401,7 @@ function renderFileList(){
   el.innerHTML=uploadedFiles.map((f,i)=>`
     <div class="file-item">
       <span class="fi-icon">${getFileIcon(f.name)}</span>
-      <span class="fi-name">${f.name}</span>
+      <span class="fi-name">${esc(f.name)}</span>
       <span class="fi-size">${(f.size/1024).toFixed(0)} KB</span>
       <button class="fi-del" onclick="removeFile(${i})">✕</button>
     </div>`).join('');
@@ -486,14 +492,14 @@ function renderGallery(){
     const thumb=j.files.find(f=>/\.(jpg|jpeg|png)$/i.test(f.name));
     const colours=j.colours;
     return `<div class="jersey-card">
-      <div class="jc-team">${j.team} <span style="font-size:11px;color:var(--lgrey)">· ${j.season}</span></div>
+      <div class="jc-team">${esc(j.team)} <span style="font-size:11px;color:var(--lgrey)">· ${esc(j.season)}</span></div>
       <span class="jc-status ${j.complete?'status-complete':'status-incomplete'}">${j.complete?'✓ Complete':'⚠ Incomplete'}</span>
       <div class="colour-strip">
-        ${Object.entries(colours).map(([k,v])=>`<div><div class="cs-swatch" style="background:${v}" title="${v}"></div><div class="cs-label">${k.charAt(0).toUpperCase()+k.slice(1)}</div></div>`).join('')}
+        ${Object.entries(colours).map(([k,v])=>`<div><div class="cs-swatch" style="background:${esc(v)}" title="${esc(v)}"></div><div class="cs-label">${k.charAt(0).toUpperCase()+k.slice(1)}</div></div>`).join('')}
       </div>
-      ${j.isReversible&&j.reverseColours?`<div style="font-size:11px;color:var(--teal);margin-bottom:4px">🔄 Reversible — Reverse side:</div><div class="colour-strip">${Object.entries(j.reverseColours).map(([k,v])=>`<div><div class="cs-swatch" style="background:${v}" title="${v}"></div><div class="cs-label">${k.charAt(0).toUpperCase()+k.slice(1)}</div></div>`).join('')}</div>`:''}
-      ${thumb?`<img class="jersey-thumb" src="${thumb.dataUrl}" alt="${j.team} jersey">`:'<div style="font-size:11px;color:var(--lgrey)">📄 ${j.files.length} file(s) uploaded (non-image)</div>'}
-      <div style="font-size:10px;color:var(--lgrey);margin-top:6px">Files: ${j.files.map(f=>f.name).join(', ')}</div>
+      ${j.isReversible&&j.reverseColours?`<div style="font-size:11px;color:var(--teal);margin-bottom:4px">🔄 Reversible — Reverse side:</div><div class="colour-strip">${Object.entries(j.reverseColours).map(([k,v])=>`<div><div class="cs-swatch" style="background:${esc(v)}" title="${esc(v)}"></div><div class="cs-label">${k.charAt(0).toUpperCase()+k.slice(1)}</div></div>`).join('')}</div>`:''}
+      ${thumb?`<img class="jersey-thumb" src="${esc(thumb.dataUrl)}" alt="${esc(j.team)} jersey">`:'<div style="font-size:11px;color:var(--lgrey)">📄 ${j.files.length} file(s) uploaded (non-image)</div>'}
+      <div style="font-size:10px;color:var(--lgrey);margin-top:6px">Files: ${esc(j.files.map(f=>f.name).join(', '))}</div>
     </div>`;
   }).join('');
 }
@@ -559,32 +565,32 @@ function renderClashCard(r){
   const badgeClass={high:'cb-high',medium:'cb-medium',none:'cb-none'};
   const colourComparison=`
     <div class="clash-colours">
-      <span style="font-size:11px;color:var(--lgrey);margin-right:4px">${r.j1.team}:</span>
-      ${Object.values(r.j1.colours).map(c=>`<span class="clash-colour-item"><span class="mini-swatch" style="background:${c}"></span>${c}</span>`).join('')}
+      <span style="font-size:11px;color:var(--lgrey);margin-right:4px">${esc(r.j1.team)}:</span>
+      ${Object.values(r.j1.colours).map(c=>`<span class="clash-colour-item"><span class="mini-swatch" style="background:${esc(c)}"></span>${esc(c)}</span>`).join('')}
     </div>
     <div class="clash-colours">
-      <span style="font-size:11px;color:var(--lgrey);margin-right:4px">${r.j2.team}:</span>
-      ${Object.values(r.j2.colours).map(c=>`<span class="clash-colour-item"><span class="mini-swatch" style="background:${c}"></span>${c}</span>`).join('')}
+      <span style="font-size:11px;color:var(--lgrey);margin-right:4px">${esc(r.j2.team)}:</span>
+      ${Object.values(r.j2.colours).map(c=>`<span class="clash-colour-item"><span class="mini-swatch" style="background:${esc(c)}"></span>${esc(c)}</span>`).join('')}
     </div>`;
   let actionBlock='';
   if(r.level!=='none'){
     const emailPreview=buildEmailTrigger(r);
     actionBlock=`<div class="clash-action">
       <div class="ca-title">Required Action</div>
-      <div style="color:var(--white)">${r.action}</div>
-      <div style="font-size:10px;color:var(--lgrey);margin-top:4px">Template: ${r.templateId} · Auto-queued to email log</div>
+      <div style="color:var(--white)">${esc(r.action)}</div>
+      <div style="font-size:10px;color:var(--lgrey);margin-top:4px">Template: ${esc(r.templateId)} · Auto-queued to email log</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-size:11px;color:var(--gold)">Preview email →</summary>
         <div class="email-preview">
-          <div class="ep-subject">${emailPreview.subject}</div>
-          <div class="ep-body">${emailPreview.body}</div>
-          <div class="ep-footer">${emailPreview.footer}</div>
+          <div class="ep-subject">${esc(emailPreview.subject)}</div>
+          <div class="ep-body">${esc(emailPreview.body)}</div>
+          <div class="ep-footer">${esc(emailPreview.footer)}</div>
         </div>
       </details>
     </div>`;
   }
   return `<div class="clash-card ${levelClass[r.level]}">
     <div class="clash-header">
-      <div class="clash-teams">${r.pair}</div>
+      <div class="clash-teams">${esc(r.pair)}</div>
       <span class="clash-badge ${badgeClass[r.level]}">${levelLabel[r.level]}</span>
     </div>
     <div style="font-size:11px;color:var(--lgrey);margin-bottom:8px">
@@ -638,14 +644,14 @@ function renderEmailLog(){
   el.innerHTML=[...log].reverse().map(e=>`
     <div class="jersey-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div><div class="jc-team">${e.pair}</div><div style="font-size:11px;color:var(--lgrey)">${e.id}</div></div>
-        <span class="jc-status ${e.status==='queued'?'':''}" style="background:var(--blue);color:#fff;padding:2px 8px;border-radius:8px;font-size:10px">${e.status.toUpperCase()}</span>
+        <div><div class="jc-team">${esc(e.pair)}</div><div style="font-size:11px;color:var(--lgrey)">${esc(e.id)}</div></div>
+        <span class="jc-status ${e.status==='queued'?'':''}" style="background:var(--blue);color:#fff;padding:2px 8px;border-radius:8px;font-size:10px">${esc(e.status.toUpperCase())}</span>
       </div>
-      <div style="font-size:11px;color:var(--lgrey);margin:4px 0">To: ${e.to}</div>
-      <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px">${e.subject}</div>
-      <div style="font-size:10px;color:var(--lgrey)">Template: ${e.templateId} · Generated: ${new Date(e.generatedAt).toLocaleDateString()}</div>
+      <div style="font-size:11px;color:var(--lgrey);margin:4px 0">To: ${esc(e.to)}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px">${esc(e.subject)}</div>
+      <div style="font-size:10px;color:var(--lgrey)">Template: ${esc(e.templateId)} · Generated: ${new Date(e.generatedAt).toLocaleDateString()}</div>
       <details style="margin-top:6px"><summary style="cursor:pointer;font-size:11px;color:var(--gold)">View full email →</summary>
-        <div class="email-preview"><div class="ep-subject">${e.subject}</div><div class="ep-body">${e.body}</div><div class="ep-footer">${e.footer}</div></div>
+        <div class="email-preview"><div class="ep-subject">${esc(e.subject)}</div><div class="ep-body">${esc(e.body)}</div><div class="ep-footer">${esc(e.footer)}</div></div>
       </details>
     </div>`).join('');
 }
