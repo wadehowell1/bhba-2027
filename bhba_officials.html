@@ -287,6 +287,12 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 15% 0%,rgb
 </div>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ════════════════════════════════════════════════════
 // CONFIG & CONSTANTS
 // ════════════════════════════════════════════════════
@@ -467,19 +473,19 @@ function renderRegistry(){
       a.to1===r.id||a.to2===r.id||a.toBackup===r.id
     ).length;
     return `<div class="off-card">
-      <div class="off-avatar" style="background:${CFG[MODE].avatarBg}">${r.name.split(' ').map(w=>w[0]).join('').substring(0,2)}</div>
+      <div class="off-avatar" style="background:${CFG[MODE].avatarBg}">${esc(r.name.split(' ').map(w=>w[0]).join('').substring(0,2))}</div>
       <div class="off-info">
-        <div class="off-name">${r.name} <span class="ref-badge ${r.status==='active'?'badge-active':'badge-inactive'}">${r.status}</span></div>
-        <div class="off-sub">${r.badge} · ${certLabel[r.cert]||r.cert} · ${r.email||r.phone||'—'}</div>
+        <div class="off-name">${esc(r.name)} <span class="ref-badge ${r.status==='active'?'badge-active':'badge-inactive'}">${esc(r.status)}</span></div>
+        <div class="off-sub">${esc(r.badge)} · ${esc(certLabel[r.cert]||r.cert)} · ${esc(r.email||r.phone||'—')}</div>
         <div class="off-sub" style="margin-top:2px">Allocated: ${allocated} match(es)</div>
       </div>
       <div style="text-align:right;flex-shrink:0">
         ${bs
           ?`<div class="off-rating">⭐ ${bs.ws} <span class="bayes-tag">BW</span></div><div style="font-size:10px;color:var(--lgrey)">${bs.n} rating(s) · raw ${bs.raw}</div>`
           :'<div style="font-size:10px;color:var(--lgrey)">No ratings yet</div>'}
-        <button class="btn btn-sm btn-blue" style="margin-top:6px;display:block;width:100%" onclick="openOfficialProfile('${r.id}')">👤 Profile</button>
-        <button class="btn btn-sm btn-outline" style="margin-top:4px;display:block;width:100%" onclick="toggleStatus('${r.id}')">${r.status==='active'?'Deactivate':'Activate'}</button>
-        <button class="btn btn-sm btn-red" style="margin-top:4px;width:100%" onclick="deleteOfficial('${r.id}')">Remove</button>
+        <button class="btn btn-sm btn-blue" style="margin-top:6px;display:block;width:100%" onclick="openOfficialProfile('${escJs(r.id)}')">👤 Profile</button>
+        <button class="btn btn-sm btn-outline" style="margin-top:4px;display:block;width:100%" onclick="toggleStatus('${escJs(r.id)}')">${r.status==='active'?'Deactivate':'Activate'}</button>
+        <button class="btn btn-sm btn-red" style="margin-top:4px;width:100%" onclick="deleteOfficial('${escJs(r.id)}')">Remove</button>
       </div>
     </div>`;
   }).join('');
@@ -533,7 +539,7 @@ function openOfficialProfile(offId){
     const maxDist=Math.max(...dist,1);
     ratingsHtml=`
       <div class="exec-verified-bar">
-        <span style="font-size:12px;color:var(--green)">🔓 Exec Verified: ${execName}</span>
+        <span style="font-size:12px;color:var(--green)">🔓 Exec Verified: ${esc(execName)}</span>
         <span class="bayes-tag">BAYESIAN WEIGHTED</span>
       </div>
       ${bs?`
@@ -565,10 +571,10 @@ function openOfficialProfile(offId){
       <div style="font-size:11px;color:var(--gold);margin-bottom:4px;font-weight:700;margin-top:10px">Per-Match Breakdown</div>
       ${rts.length?rts.map(rt=>{
         const m=S.matches().find(x=>x.id===rt.matchId);
-        const rolePill=`<span class="role-pill role-${rt.submitterRole||'captain'}">${rt.submitterRole||'captain'}</span>`;
+        const rolePill=`<span class="role-pill role-${esc(rt.submitterRole||'captain')}">${esc(rt.submitterRole||'captain')}</span>`;
         return`<div class="perf-row">
-          <div><div style="font-weight:700">${m?`${m.homeTeam} vs ${m.awayTeam}`:'Match'}</div><div style="font-size:10px;color:var(--lgrey)">${m?m.gid:rt.matchId} · ${rt.teamName} · ${rolePill} ${rt.submitterName||''}</div>${rt.comment?`<div style="font-size:10px;color:var(--lgrey);margin-top:2px;font-style:italic">"${rt.comment}"</div>`:''}</div>
-          <div style="text-align:right;flex-shrink:0"><strong style="color:var(--gold);font-size:16px">⭐ ${rt.score}</strong><div style="font-size:10px;color:var(--lgrey)">${new Date(rt.submittedAt).toLocaleDateString()}</div></div>
+          <div><div style="font-weight:700">${m?`${esc(m.homeTeam)} vs ${esc(m.awayTeam)}`:'Match'}</div><div style="font-size:10px;color:var(--lgrey)">${esc(m?m.gid:rt.matchId)} · ${esc(rt.teamName)} · ${rolePill} ${esc(rt.submitterName||'')}</div>${rt.comment?`<div style="font-size:10px;color:var(--lgrey);margin-top:2px;font-style:italic">"${esc(rt.comment)}"</div>`:''}</div>
+          <div style="text-align:right;flex-shrink:0"><strong style="color:var(--gold);font-size:16px">⭐ ${esc(rt.score)}</strong><div style="font-size:10px;color:var(--lgrey)">${new Date(rt.submittedAt).toLocaleDateString()}</div></div>
         </div>`;
       }).join(''):'<div style="color:var(--lgrey);font-size:12px">No individual ratings recorded.</div>'}
       `:'<div style="color:var(--lgrey);font-size:12px">No ratings yet for this official.</div>'}
@@ -579,11 +585,11 @@ function openOfficialProfile(offId){
   document.getElementById('modal-body').innerHTML=`
     <div style="background:#1a1a1a;border-radius:8px;padding:12px;margin-bottom:12px">
       <div style="display:flex;gap:12px;align-items:center">
-        <div class="off-avatar" style="background:${CFG[MODE].avatarBg};width:52px;height:52px;font-size:18px">${off.name.split(' ').map(w=>w[0]).join('').substring(0,2)}</div>
+        <div class="off-avatar" style="background:${CFG[MODE].avatarBg};width:52px;height:52px;font-size:18px">${esc(off.name.split(' ').map(w=>w[0]).join('').substring(0,2))}</div>
         <div>
-          <div style="font-size:15px;font-weight:700">${off.name} <span class="ref-badge ${off.status==='active'?'badge-active':'badge-inactive'}">${off.status}</span></div>
-          <div style="font-size:12px;color:var(--lgrey)">${off.badge} · ${certLabel[off.cert]||off.cert}</div>
-          <div style="font-size:12px;color:var(--lgrey)">${off.email||''} ${off.phone?'· '+off.phone:''}</div>
+          <div style="font-size:15px;font-weight:700">${esc(off.name)} <span class="ref-badge ${off.status==='active'?'badge-active':'badge-inactive'}">${esc(off.status)}</span></div>
+          <div style="font-size:12px;color:var(--lgrey)">${esc(off.badge)} · ${esc(certLabel[off.cert]||off.cert)}</div>
+          <div style="font-size:12px;color:var(--lgrey)">${esc(off.email||'')} ${esc(off.phone?'· '+off.phone:'')}</div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;text-align:center">
@@ -739,22 +745,22 @@ function renderAllocList(){
     const statusCls={pending:'cs-pending',confirmed_primary:'cs-confirmed',confirmed_alternate:'cs-alternate',confirmed_to:'cs-confirmed',unconfirmed:'cs-unconfirmed'}[confStatus]||'cs-pending';
     const statusLabel={pending:'Awaiting Confirmation',confirmed_primary:'Primary Confirmed',confirmed_alternate:'Alternate Confirmed',confirmed_to:'Table Officials Confirmed',unconfirmed:'⚠ Unconfirmed — Alert Sent'}[confStatus]||'Pending';
     const assignedText=MODE==='ref'
-      ?`<div style="font-size:12px;margin-bottom:2px">🦺 Primary: <strong>${offs.find(r=>r.id===a.primaryRef)?.name||'—'}</strong></div>
-         <div style="font-size:12px">🔄 Alternate: <strong>${offs.find(r=>r.id===a.alternateRef)?.name||'—'}</strong></div>`
-      :`<div style="font-size:12px;margin-bottom:2px">📋 TO1: <strong>${offs.find(r=>r.id===a.to1)?.name||'—'}</strong></div>
-        <div style="font-size:12px;margin-bottom:2px">📋 TO2: <strong>${offs.find(r=>r.id===a.to2)?.name||'—'}</strong></div>
-        <div style="font-size:12px">🔄 Backup: <strong>${offs.find(r=>r.id===a.toBackup)?.name||'—'}</strong></div>`;
+      ?`<div style="font-size:12px;margin-bottom:2px">🦺 Primary: <strong>${esc(offs.find(r=>r.id===a.primaryRef)?.name||'—')}</strong></div>
+         <div style="font-size:12px">🔄 Alternate: <strong>${esc(offs.find(r=>r.id===a.alternateRef)?.name||'—')}</strong></div>`
+      :`<div style="font-size:12px;margin-bottom:2px">📋 TO1: <strong>${esc(offs.find(r=>r.id===a.to1)?.name||'—')}</strong></div>
+        <div style="font-size:12px;margin-bottom:2px">📋 TO2: <strong>${esc(offs.find(r=>r.id===a.to2)?.name||'—')}</strong></div>
+        <div style="font-size:12px">🔄 Backup: <strong>${esc(offs.find(r=>r.id===a.toBackup)?.name||'—')}</strong></div>`;
     return`<div class="alloc-item">
       <div class="alloc-header">
         <div>
-          <div class="alloc-teams">${m?`${m.homeTeam} vs ${m.awayTeam}`:a.matchId}</div>
-          <div class="alloc-meta">${m?`${m.gid} · ${new Date(m.matchDate).toLocaleString()}`:''}</div>
+          <div class="alloc-teams">${m?`${esc(m.homeTeam)} vs ${esc(m.awayTeam)}`:esc(a.matchId)}</div>
+          <div class="alloc-meta">${m?`${esc(m.gid)} · ${new Date(m.matchDate).toLocaleString()}`:''}</div>
         </div>
         <span class="conf-status ${statusCls}">${statusLabel}</span>
       </div>
       ${assignedText}
-      <div style="font-size:11px;color:var(--lgrey);margin-top:4px">Commissioner: ${a.commissioner||'—'} · TC Chair: ${a.tcChair||'—'}</div>
-      <button class="btn btn-sm btn-red" style="margin-top:8px" onclick="deleteAlloc('${a.matchId}')">Remove Allocation</button>
+      <div style="font-size:11px;color:var(--lgrey);margin-top:4px">Commissioner: ${esc(a.commissioner||'—')} · TC Chair: ${esc(a.tcChair||'—')}</div>
+      <button class="btn btn-sm btn-red" style="margin-top:8px" onclick="deleteAlloc('${escJs(a.matchId)}')">Remove Allocation</button>
     </div>`;
   }).join('');
 }
@@ -799,39 +805,39 @@ function renderConfirmationPanel(){
       const primaryDone=conf.status==='confirmed_primary';const altDone=conf.status==='confirmed_alternate';const declined=conf.status==='primary_declined';
       rowsHtml=`<div class="conf-row">
         <div>${CFG[MODE].icon}</div>
-        <div class="cr-ref"><div class="cr-name">${pr?pr.name:'No primary assigned'}</div><div class="cr-type">Primary Referee · ${pr?pr.badge:''}</div></div>
-        ${!locked&&pr?`<button class="btn btn-sm btn-green" onclick="confirmOff('${a.matchId}','primary')">✓ Confirm</button><button class="btn btn-sm btn-red" onclick="confirmOff('${a.matchId}','primary_declined')">✗ Unavailable</button>`
+        <div class="cr-ref"><div class="cr-name">${esc(pr?pr.name:'No primary assigned')}</div><div class="cr-type">Primary Referee · ${esc(pr?pr.badge:'')}</div></div>
+        ${!locked&&pr?`<button class="btn btn-sm btn-green" onclick="confirmOff('${escJs(a.matchId)}','primary')">✓ Confirm</button><button class="btn btn-sm btn-red" onclick="confirmOff('${escJs(a.matchId)}','primary_declined')">✗ Unavailable</button>`
         :`<span style="font-size:11px;color:var(--lgrey)">${primaryDone?'✅ Confirmed':altDone||declined?'✗ Unavailable':''}</span>`}
       </div>
       ${ar?`<div class="conf-row">
         <div>🔄</div>
-        <div class="cr-ref"><div class="cr-name">${ar.name}</div><div class="cr-type">Alternate · ${ar.badge}</div></div>
-        ${(declined||conf.status==='pending')&&!locked?`<button class="btn btn-sm btn-purple" onclick="confirmOff('${a.matchId}','alternate')">✓ Confirm</button><button class="btn btn-sm btn-red" onclick="confirmOff('${a.matchId}','alternate_declined')">✗ Unavailable</button>`:`<span style="font-size:11px;color:var(--lgrey)">${altDone?'🔄 Confirmed':''}</span>`}
+        <div class="cr-ref"><div class="cr-name">${esc(ar.name)}</div><div class="cr-type">Alternate · ${esc(ar.badge)}</div></div>
+        ${(declined||conf.status==='pending')&&!locked?`<button class="btn btn-sm btn-purple" onclick="confirmOff('${escJs(a.matchId)}','alternate')">✓ Confirm</button><button class="btn btn-sm btn-red" onclick="confirmOff('${escJs(a.matchId)}','alternate_declined')">✗ Unavailable</button>`:`<span style="font-size:11px;color:var(--lgrey)">${altDone?'🔄 Confirmed':''}</span>`}
       </div>`:'<div style="font-size:11px;color:var(--lgrey);padding:6px 0">No alternate assigned.</div>'}`;
     }else{
       const to1=offs.find(r=>r.id===a.to1);const to2=offs.find(r=>r.id===a.to2);const bk=offs.find(r=>r.id===a.toBackup);
       const done=conf.status==='confirmed_to';const bkDone=conf.status==='confirmed_backup';
       rowsHtml=`<div class="conf-row">
-        <div>📋</div><div class="cr-ref"><div class="cr-name">${to1?to1.name:'Not assigned'}</div><div class="cr-type">Table Official 1 · ${to1?to1.badge:''}</div></div>
-        ${!locked?`<button class="btn btn-sm btn-green" onclick="confirmOff('${a.matchId}','to_both')">✓ Confirm Both TOs</button>`:`<span style="font-size:11px;color:var(--green)">${done||bkDone?'✅':''}</span>`}
+        <div>📋</div><div class="cr-ref"><div class="cr-name">${esc(to1?to1.name:'Not assigned')}</div><div class="cr-type">Table Official 1 · ${esc(to1?to1.badge:'')}</div></div>
+        ${!locked?`<button class="btn btn-sm btn-green" onclick="confirmOff('${escJs(a.matchId)}','to_both')">✓ Confirm Both TOs</button>`:`<span style="font-size:11px;color:var(--green)">${done||bkDone?'✅':''}</span>`}
       </div>
       <div class="conf-row">
-        <div>📋</div><div class="cr-ref"><div class="cr-name">${to2?to2.name:'Not assigned'}</div><div class="cr-type">Table Official 2 · ${to2?to2.badge:''}</div></div>
-        ${!locked?`<button class="btn btn-sm btn-red" onclick="confirmOff('${a.matchId}','to_declined')">✗ TOs Unavailable</button>`:''}
+        <div>📋</div><div class="cr-ref"><div class="cr-name">${esc(to2?to2.name:'Not assigned')}</div><div class="cr-type">Table Official 2 · ${esc(to2?to2.badge:'')}</div></div>
+        ${!locked?`<button class="btn btn-sm btn-red" onclick="confirmOff('${escJs(a.matchId)}','to_declined')">✗ TOs Unavailable</button>`:''}
       </div>
       ${bk?`<div class="conf-row">
-        <div>🔄</div><div class="cr-ref"><div class="cr-name">${bk.name}</div><div class="cr-type">Backup · ${bk.badge}</div></div>
-        ${conf.status==='to_declined'&&!locked?`<button class="btn btn-sm btn-purple" onclick="confirmOff('${a.matchId}','backup')">✓ Confirm</button><button class="btn btn-sm btn-red" onclick="confirmOff('${a.matchId}','backup_declined')">✗ Unavailable</button>`:`<span style="font-size:11px;color:var(--lgrey)">${bkDone?'🔄 Confirmed':''}</span>`}
+        <div>🔄</div><div class="cr-ref"><div class="cr-name">${esc(bk.name)}</div><div class="cr-type">Backup · ${esc(bk.badge)}</div></div>
+        ${conf.status==='to_declined'&&!locked?`<button class="btn btn-sm btn-purple" onclick="confirmOff('${escJs(a.matchId)}','backup')">✓ Confirm</button><button class="btn btn-sm btn-red" onclick="confirmOff('${escJs(a.matchId)}','backup_declined')">✗ Unavailable</button>`:`<span style="font-size:11px;color:var(--lgrey)">${bkDone?'🔄 Confirmed':''}</span>`}
       </div>`:'<div style="font-size:11px;color:var(--lgrey);padding:6px 0">No backup assigned.</div>'}`;
     }
     return`<div class="card">
-      <div class="card-title" style="margin-bottom:4px">${m?`${m.homeTeam} vs ${m.awayTeam}`:a.matchId}</div>
-      <div style="font-size:11px;color:var(--lgrey);margin-bottom:8px">${m?`${m.gid} · ${new Date(m.matchDate).toLocaleString()}`:''}</div>
+      <div class="card-title" style="margin-bottom:4px">${m?`${esc(m.homeTeam)} vs ${esc(m.awayTeam)}`:esc(a.matchId)}</div>
+      <div style="font-size:11px;color:var(--lgrey);margin-bottom:8px">${m?`${esc(m.gid)} · ${new Date(m.matchDate).toLocaleString()}`:''}</div>
       <div style="font-size:12px;font-weight:700;color:${sc};margin-bottom:8px">${sl}</div>
-      ${conf.confirmedAt?`<div style="font-size:11px;color:var(--lgrey);margin-bottom:8px">By: ${conf.confirmedBy||'—'} at ${new Date(conf.confirmedAt).toLocaleString()}</div>`:''}
+      ${conf.confirmedAt?`<div style="font-size:11px;color:var(--lgrey);margin-bottom:8px">By: ${esc(conf.confirmedBy||'—')} at ${new Date(conf.confirmedAt).toLocaleString()}</div>`:''}
       ${rowsHtml}
       ${conf.status==='unconfirmed'?'<div class="alert alert-red" style="margin-top:8px">🚨 Alert email generated — BHBA Executives notified.</div>':''}
-      ${locked?`<button class="btn btn-sm btn-outline" style="margin-top:8px" onclick="resetConf('${a.matchId}')">↩ Reset Confirmation</button>`:''}
+      ${locked?`<button class="btn btn-sm btn-outline" style="margin-top:8px" onclick="resetConf('${escJs(a.matchId)}')">↩ Reset Confirmation</button>`:''}
     </div>`;
   }).join('');
 }
@@ -891,16 +897,16 @@ function renderMatchDayList(){
     const p=punct.find(x=>x.matchId===a.matchId);
     const isPast=m&&new Date(m.matchDate)<new Date();
     return`<div class="matchday-item">
-      <div style="font-size:14px;font-weight:700">${m?`${m.homeTeam} vs ${m.awayTeam}`:a.matchId}</div>
-      <div style="font-size:11px;color:var(--lgrey);margin-bottom:4px">${m?`${m.gid} · ${new Date(m.matchDate).toLocaleString()}`:''}</div>
-      <div style="font-size:12px;margin-bottom:4px">${CFG[MODE].icon} Officiating: <strong>${activeNames.join(', ')||'Not confirmed'}</strong></div>
-      ${p?`<div class="punct-result ${p.status==='on_time'?'punct-ontime':'punct-late'}">${p.status==='on_time'?'✅ Arrived On Time':'⏰ Late Arrival'}${p.note?' — '+p.note:''}<br><span style="font-size:10px">Recorded by ${p.recordedBy} at ${new Date(p.recordedAt).toLocaleTimeString()}</span></div>`
+      <div style="font-size:14px;font-weight:700">${m?`${esc(m.homeTeam)} vs ${esc(m.awayTeam)}`:esc(a.matchId)}</div>
+      <div style="font-size:11px;color:var(--lgrey);margin-bottom:4px">${m?`${esc(m.gid)} · ${new Date(m.matchDate).toLocaleString()}`:''}</div>
+      <div style="font-size:12px;margin-bottom:4px">${CFG[MODE].icon} Officiating: <strong>${esc(activeNames.join(', ')||'Not confirmed')}</strong></div>
+      ${p?`<div class="punct-result ${p.status==='on_time'?'punct-ontime':'punct-late'}">${p.status==='on_time'?'✅ Arrived On Time':'⏰ Late Arrival'}${esc(p.note?' — '+p.note:'')}<br><span style="font-size:10px">Recorded by ${esc(p.recordedBy)} at ${new Date(p.recordedAt).toLocaleTimeString()}</span></div>`
         :isPast?`<div>
           <div style="font-size:11px;color:var(--lgrey);margin-bottom:6px">Record punctuality for this match:</div>
-          <div class="fg" style="margin-bottom:6px"><input type="text" id="pn-${a.matchId}" placeholder="Note (optional)" style="background:#111;border:1px solid var(--border);color:#fff;padding:7px;border-radius:6px;width:100%;font-size:12px"></div>
+          <div class="fg" style="margin-bottom:6px"><input type="text" id="pn-${esc(a.matchId)}" placeholder="Note (optional)" style="background:#111;border:1px solid var(--border);color:#fff;padding:7px;border-radius:6px;width:100%;font-size:12px"></div>
           <div class="punct-btns">
-            <button class="btn btn-green" onclick="recordPunct('${a.matchId}','on_time')">✅ On Time</button>
-            <button class="btn btn-red" onclick="recordPunct('${a.matchId}','late')">⏰ Late</button>
+            <button class="btn btn-green" onclick="recordPunct('${escJs(a.matchId)}','on_time')">✅ On Time</button>
+            <button class="btn btn-red" onclick="recordPunct('${escJs(a.matchId)}','late')">⏰ Late</button>
           </div>
         </div>`:'<div style="font-size:11px;color:var(--lgrey)">Punctuality recorded on match day.</div>'}
     </div>`;
@@ -958,17 +964,17 @@ function loadRatingPanel(){
   // ── HARD BLOCK: One submission per team per match ──
   const submitted=S.ratings.find(r=>r.matchId===matchId&&r.teamName===teamName);
   if(submitted){
-    const rolePill=`<span class="role-pill role-${submitted.submitterRole||'captain'}">${submitted.submitterRole||'captain'}</span>`;
+    const rolePill=`<span class="role-pill role-${esc(submitted.submitterRole||'captain')}">${esc(submitted.submitterRole||'captain')}</span>`;
     el.innerHTML=`<div class="card">
       <div style="text-align:center;padding:12px">
         <div style="font-size:28px;margin-bottom:8px">🔒</div>
         <div style="font-weight:700;color:var(--warn);margin-bottom:4px">Rating Already Submitted</div>
-        <div style="font-size:12px;color:var(--lgrey);margin-bottom:8px">${teamName} has already submitted a rating for this match.</div>
+        <div style="font-size:12px;color:var(--lgrey);margin-bottom:8px">${esc(teamName)} has already submitted a rating for this match.</div>
         <div style="background:#1a1a1a;border-radius:8px;padding:10px;text-align:left;font-size:12px">
-          <div class="perf-row"><span style="color:var(--lgrey)">Submitted by</span><span>${submitted.submitterName||'—'} ${rolePill}</span></div>
-          <div class="perf-row"><span style="color:var(--lgrey)">Score</span><span style="color:var(--gold);font-weight:700">⭐ ${submitted.score}/5</span></div>
+          <div class="perf-row"><span style="color:var(--lgrey)">Submitted by</span><span>${esc(submitted.submitterName||'—')} ${rolePill}</span></div>
+          <div class="perf-row"><span style="color:var(--lgrey)">Score</span><span style="color:var(--gold);font-weight:700">⭐ ${esc(submitted.score)}/5</span></div>
           <div class="perf-row"><span style="color:var(--lgrey)">Submitted at</span><span>${new Date(submitted.submittedAt).toLocaleString()}</span></div>
-          ${submitted.comment?`<div class="perf-row"><span style="color:var(--lgrey)">Comments</span><span style="font-style:italic">"${submitted.comment}"</span></div>`:''}
+          ${submitted.comment?`<div class="perf-row"><span style="color:var(--lgrey)">Comments</span><span style="font-style:italic">"${esc(submitted.comment)}"</span></div>`:''}
         </div>
         <div class="alert alert-warn" style="margin-top:10px;text-align:left">One submission per team per match is allowed. Contact a BHBA Executive to dispute a rating.</div>
       </div>
@@ -997,21 +1003,21 @@ function loadRatingPanel(){
   const windowClose=new Date(dt.getTime()+24*3600000).toLocaleString();
 
   el.innerHTML=`<div class="card">
-    <div class="card-title">Rate ${MODE==='ref'?'Referee':'Table Officials'} — ${teamName}</div>
-    <div style="font-size:11px;color:var(--lgrey);margin-bottom:6px">${m.gid} · ${m.homeTeam} vs ${m.awayTeam} · ${dt.toLocaleString()}</div>
-    ${activeNames.length?`<div style="font-size:13px;margin-bottom:8px">${CFG[MODE].icon} Officiating: <strong>${activeNames.join(' & ')}</strong></div>`:'<div class="alert alert-warn">No confirmed officials on record for this match.</div>'}
+    <div class="card-title">Rate ${MODE==='ref'?'Referee':'Table Officials'} — ${esc(teamName)}</div>
+    <div style="font-size:11px;color:var(--lgrey);margin-bottom:6px">${esc(m.gid)} · ${esc(m.homeTeam)} vs ${esc(m.awayTeam)} · ${dt.toLocaleString()}</div>
+    ${activeNames.length?`<div style="font-size:13px;margin-bottom:8px">${CFG[MODE].icon} Officiating: <strong>${esc(activeNames.join(' & '))}</strong></div>`:'<div class="alert alert-warn">No confirmed officials on record for this match.</div>'}
     <div style="font-size:11px;color:var(--warn);margin-bottom:10px">⏰ Rating window closes: ${windowClose}</div>
     <div class="alert alert-info" style="margin-bottom:10px">⚠ Once submitted, this rating is <strong>permanent</strong>. No updates are permitted after submission.</div>
     <div style="font-size:11px;color:var(--lgrey);margin-bottom:4px;text-align:center">Select your rating:</div>
     <div class="rating-labels"><span>1 — Unacceptable</span><span style="text-align:center">3 — Adequate</span><span style="text-align:right">5 — Excellent</span></div>
-    <div class="star-rating" id="stars-${key}">
-      ${[1,2,3,4,5].map(n=>`<span class="star ${selectedStars[key]>=n?'active':''}" onclick="setStar('${key}',${n})" title="${LIKERT_LABELS[n]}">★</span>`).join('')}
+    <div class="star-rating" id="stars-${esc(key)}">
+      ${[1,2,3,4,5].map(n=>`<span class="star ${selectedStars[key]>=n?'active':''}" onclick="setStar('${escJs(key)}',${n})" title="${LIKERT_LABELS[n]}">★</span>`).join('')}
     </div>
-    <div id="star-lbl-${key}" style="text-align:center;font-size:12px;color:var(--gold);min-height:18px;margin-bottom:10px">${selectedStars[key]?LIKERT_LABELS[selectedStars[key]]:''}</div>
+    <div id="star-lbl-${esc(key)}" style="text-align:center;font-size:12px;color:var(--gold);min-height:18px;margin-bottom:10px">${selectedStars[key]?LIKERT_LABELS[selectedStars[key]]:''}</div>
     <div class="fg"><label>Comments (optional)</label>
       <textarea id="rt-comment" rows="2" placeholder="Brief comments on officiating quality…"></textarea>
     </div>
-    <button class="btn btn-gold" onclick="submitRating('${matchId}','${teamName}','${primaryId||''}')">⭐ Submit Rating</button>
+    <button class="btn btn-gold" onclick="submitRating('${escJs(matchId)}','${escJs(teamName)}','${escJs(primaryId||'')}')">⭐ Submit Rating</button>
   </div>`;
 }
 
@@ -1068,7 +1074,7 @@ function renderRatingSummary(){
   const allPunct=S.punct;
   const certLabel={local:'Local',national:'National',fiba:'FIBA'};
   const execName=getExecName()||'BHBA Executive';
-  el.innerHTML=`<div class="exec-verified-bar"><span style="font-size:12px;color:var(--green)">🔓 Exec Access: ${execName}</span><span class="bayes-tag">BAYESIAN WEIGHTED</span></div>
+  el.innerHTML=`<div class="exec-verified-bar"><span style="font-size:12px;color:var(--green)">🔓 Exec Access: ${esc(execName)}</span><span class="bayes-tag">BAYESIAN WEIGHTED</span></div>
   <table class="stats-table">
     <thead><tr><th>Official</th><th>Level</th><th>BW Score</th><th>Raw</th><th># Ratings</th><th>Punct.</th><th>Matches</th><th></th></tr></thead>
     <tbody>
@@ -1084,14 +1090,14 @@ function renderRatingSummary(){
         return activeIds.filter(Boolean).includes(r.id);
       });
       return`<tr>
-        <td><strong>${r.name}</strong> <span style="font-size:10px;color:var(--lgrey)">${r.badge}</span></td>
-        <td>${certLabel[r.cert]||r.cert}</td>
+        <td><strong>${esc(r.name)}</strong> <span style="font-size:10px;color:var(--lgrey)">${esc(r.badge)}</span></td>
+        <td>${esc(certLabel[r.cert]||r.cert)}</td>
         <td style="color:var(--gold)">${bs?`⭐ ${bs.ws}`:'—'}</td>
         <td style="color:var(--lgrey)">${bs?bs.raw:'—'}</td>
         <td>${bs?bs.n:0}</td>
         <td>${pRecs.length?`<span style="color:var(--green)">${pRecs.filter(p=>p.status==='on_time').length}✓</span> <span style="color:var(--red)">${pRecs.filter(p=>p.status==='late').length}⏰</span>`:'—'}</td>
         <td>${allocs.length}</td>
-        <td><button class="btn btn-sm btn-blue" onclick="openOfficialProfile('${r.id}')">View</button></td>
+        <td><button class="btn btn-sm btn-blue" onclick="openOfficialProfile('${escJs(r.id)}')">View</button></td>
       </tr>`;
     }).join('')}
     </tbody>

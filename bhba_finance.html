@@ -264,6 +264,12 @@ td.coach-amt{color:var(--red)}
 <div id="toast"></div>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ═══════════════════════════════════════════════════
 // BHBA 2026 FEE & FINE SCHEDULE
 // Source: BHBA Competition Rules 2026 + CLAUDE.md
@@ -390,7 +396,7 @@ function onLevyTypeChange(){
     if(target==='referee'||target==='table_official')defaultAmt=entry.coach||entry.player||0;
   } else {defaultAmt=entry.amount||0;}
   amtEl.value=defaultAmt;
-  infoEl.innerHTML=`<strong style="color:var(--gold)">${entry.label}</strong><br>${entry.desc}<br><span style="color:${isFine?'var(--red)':'var(--blue)'}">Category: ${isFine?'FINE (protest eligible)':'FEE (non-refundable)'}</span>`;
+  infoEl.innerHTML=`<strong style="color:var(--gold)">${esc(entry.label)}</strong><br>${esc(entry.desc)}<br><span style="color:${isFine?'var(--red)':'var(--blue)'}">Category: ${isFine?'FINE (protest eligible)':'FEE (non-refundable)'}</span>`;
   infoEl.style.display='block';
   updateLevyPreview();
 }
@@ -403,7 +409,7 @@ function updateLevyPreview(){
   if(!id||!amt){prevEl.style.display='none';return;}
   const entry=[...FINES,...FEES].find(x=>x.id===id);
   prevEl.innerHTML=`<strong style="color:var(--gold)">Ledger Preview:</strong><br>
-    DR: ${document.getElementById('lv-team').value||'[Team]'} Account &nbsp;|&nbsp; $${finalAmt.toLocaleString()}<br>
+    DR: ${esc(document.getElementById('lv-team').value||'[Team]')} Account &nbsp;|&nbsp; $${finalAmt.toLocaleString()}<br>
     CR: BHBA ${entry?.category==='fine'?'Fine Revenue':'Fee Income'} &nbsp;|&nbsp; $${finalAmt.toLocaleString()}
     ${repeat?'<br><span style="color:var(--warn)">⚠ Doubled for repeat offence</span>':''}`;
   prevEl.style.display='block';
@@ -476,9 +482,9 @@ function refreshProtestSelects(){
     if(!ref){prev.style.display='none';return;}
     const t=txns.find(x=>x.ref===ref);
     if(!t){prev.style.display='none';return;}
-    prev.innerHTML=`<strong>${t.label}</strong> — ${t.team} — $${t.amount.toLocaleString()}<br>
-      Match: ${t.match||'—'} | Posted: ${new Date(t.postedAt).toLocaleDateString()} | Levied by: ${t.leviedBy}<br>
-      <em>${t.description}</em>`;
+    prev.innerHTML=`<strong>${esc(t.label)}</strong> — ${esc(t.team)} — $${t.amount.toLocaleString()}<br>
+      Match: ${esc(t.match||'—')} | Posted: ${new Date(t.postedAt).toLocaleDateString()} | Levied by: ${esc(t.leviedBy)}<br>
+      <em>${esc(t.description)}</em>`;
     prev.style.display='block';
   };
 
@@ -496,9 +502,9 @@ function refreshProtestSelects(){
     if(!id){prev.style.display='none';return;}
     const p=protests.find(x=>x.id===id);if(!p){prev.style.display='none';return;}
     const t=txns.find(x=>x.ref===p.txnRef);
-    prev.innerHTML=`<strong>Fine:</strong> ${t?.label||p.txnRef} — $${t?.amount?.toLocaleString()||0}<br>
-      <strong>Team:</strong> ${t?.team||'?'} | Lodged: ${new Date(p.lodgedAt).toLocaleDateString()}<br>
-      <strong>Grounds:</strong> ${p.grounds}`;
+    prev.innerHTML=`<strong>Fine:</strong> ${esc(t?.label||p.txnRef)} — $${t?.amount?.toLocaleString()||0}<br>
+      <strong>Team:</strong> ${esc(t?.team||'?')} | Lodged: ${new Date(p.lodgedAt).toLocaleDateString()}<br>
+      <strong>Grounds:</strong> ${esc(p.grounds)}`;
     prev.style.display='block';
   };
   renderProtestList();
@@ -600,11 +606,11 @@ function renderProtestList(){
     const workflow=['Levied','Paid','Protest Lodged','Hearing','Ruling'];
     const wfActive=p.status==='open'?2:p.status==='hearing'?3:4;
     return `<div class="txn-card">
-      <div class="txn-hdr"><div><div class="txn-ref">PROTEST-${p.id.slice(-4).toUpperCase()} → ${p.txnRef}</div><div class="txn-det">${t?.team||'?'} | ${t?.label||'?'} | $${t?.amount?.toLocaleString()||0}</div></div>${statusBadge}</div>
+      <div class="txn-hdr"><div><div class="txn-ref">PROTEST-${p.id.slice(-4).toUpperCase()} → ${esc(p.txnRef)}</div><div class="txn-det">${esc(t?.team||'?')} | ${esc(t?.label||'?')} | $${t?.amount?.toLocaleString()||0}</div></div>${statusBadge}</div>
       <div class="workflow">${workflow.map((w,i)=>`<div class="wf-step ${i<wfActive?'done':i===wfActive?'active':''}">${w}</div>`).join('')}</div>
-      <div style="font-size:11px;color:var(--lgrey)">Grounds: ${p.grounds}</div>
-      ${p.ruling?`<div style="font-size:11px;margin-top:4px"><strong style="color:var(--gold)">Ruling:</strong> ${p.ruling.toUpperCase()} — ${p.panel||''}<br><em>${p.rulingNotes}</em></div>`:''}
-      ${p.contraRef?`<div style="font-size:11px;color:var(--teal);margin-top:4px">Contra entry: ${p.contraRef} (accounts balanced)</div>`:''}
+      <div style="font-size:11px;color:var(--lgrey)">Grounds: ${esc(p.grounds)}</div>
+      ${p.ruling?`<div style="font-size:11px;margin-top:4px"><strong style="color:var(--gold)">Ruling:</strong> ${esc(p.ruling.toUpperCase())} — ${esc(p.panel||'')}<br><em>${esc(p.rulingNotes)}</em></div>`:''}
+      ${p.contraRef?`<div style="font-size:11px;color:var(--teal);margin-top:4px">Contra entry: ${esc(p.contraRef)} (accounts balanced)</div>`:''}
     </div>`;
   }).join('');
 }
@@ -642,7 +648,7 @@ function renderTeamStmt(){
 
   el.innerHTML=`
   <div class="card">
-    <div class="card-title">📊 ${team} — Statement of Account</div>
+    <div class="card-title">📊 ${esc(team)} — Statement of Account</div>
     <div class="stat-grid">
       <div class="stat-box"><div class="stat-label">Total Levied</div><div class="stat-val expense">$${dr.toLocaleString()}</div></div>
       <div class="stat-box"><div class="stat-label">Total Paid</div><div class="stat-val" style="color:var(--green)">$${paid.toLocaleString()}</div></div>
@@ -664,7 +670,7 @@ function renderTeamStmt(){
         const statusBadge=t.status==='paid'?'<span class="badge badge-paid">PAID</span>':t.status==='unpaid'?'<span class="badge badge-unpaid">UNPAID</span>':t.status==='overturned'?'<span class="badge badge-overturned">OVERTURNED</span>':'';
         return `<div class="ledger-row ${rowClass}">
           <div class="date">${new Date(t.postedAt).toLocaleDateString()}</div>
-          <div class="desc"><strong>${t.ref}</strong> — ${t.label} ${badge}${statusBadge}<br><span style="font-size:10px;color:var(--lgrey)">${t.description}</span></div>
+          <div class="desc"><strong>${esc(t.ref)}</strong> — ${esc(t.label)} ${badge}${statusBadge}<br><span style="font-size:10px;color:var(--lgrey)">${esc(t.description)}</span></div>
           <div class="dr">${isContra?'':('$'+t.amount.toLocaleString())}</div>
           <div class="cr">${isContra?('$'+t.amount.toLocaleString()):''}</div>
         </div>`;
@@ -675,7 +681,7 @@ function renderTeamStmt(){
       </div>
     </div>
     <div style="font-size:11px;color:var(--lgrey);margin-top:8px">
-      Add payment: <button class="btn btn-sm btn-green" onclick="markPaidPrompt('${team}')">Mark Transaction Paid</button>
+      Add payment: <button class="btn btn-sm btn-green" onclick="markPaidPrompt('${escJs(team)}')">Mark Transaction Paid</button>
     </div>
   </div>`;
 }
@@ -734,7 +740,7 @@ function renderBhbaStmt(){
     const statusBadge=t.status==='paid'?'<span class="badge badge-paid">PAID</span>':t.status==='unpaid'?'<span class="badge badge-unpaid">UNPAID</span>':t.status==='overturned'?'<span class="badge badge-overturned">OVERTURNED</span>':'';
     html+=`<div class="ledger-row ${isContra?'contra':t.status==='unpaid'?'pending-pay':''}">
       <div class="date">${new Date(t.postedAt).toLocaleDateString()}</div>
-      <div class="desc"><strong>${t.ref}</strong> — ${t.label} ${badge}${statusBadge}<br><span style="font-size:10px;color:var(--lgrey)">${t.team}${t.player?' — '+t.player:''} | ${t.description}</span></div>
+      <div class="desc"><strong>${esc(t.ref)}</strong> — ${esc(t.label)} ${badge}${statusBadge}<br><span style="font-size:10px;color:var(--lgrey)">${esc(t.team)}${esc(t.player?' — '+t.player:'')} | ${esc(t.description)}</span></div>
       <div class="dr">${isContra?'':'$'+t.amount.toLocaleString()}</div>
       <div class="cr">${isContra?'$'+t.amount.toLocaleString():''}</div>
     </div>`;

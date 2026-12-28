@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BHBA 2027 — Repository Security Scanner
-# Version: 1.0 | Last Updated: 2026-09-08 | Classification: INTERNAL USE
+# Version: 1.1 | Last Updated: 2026-12-28 | Classification: INTERNAL USE
 #
 # Dependency-free (bash + grep + find) static security scan for the BHBA 2027
 # Tournament Operations Portal. Runs identically on a developer workstation and
@@ -67,6 +67,10 @@ scan_targets() {
     -print
 }
 
+# Served code only. Used by checks that look for behaviour (storage access, DOM
+# sinks); prose that quotes the pattern, such as SECURITY-FINDINGS.md, is not code.
+code_targets() { scan_targets | grep -E '\.(html?|js)$'; }
+
 hdr() { printf '\n%s%s%s\n' "$C_BLD$C_BLU" "$1" "$C_OFF"; }
 
 finding() {
@@ -90,7 +94,7 @@ pass() {
 
 printf '%s\n' "=============================================================="
 printf '%s\n' " BHBA 2027 Repository Security Scan"
-printf '%s\n' " Scanner v1.0  |  $(date -u '+%Y-%m-%d %H:%M UTC')"
+printf '%s\n' " Scanner v1.1  |  $(date -u '+%Y-%m-%d %H:%M UTC')"
 printf '%s\n' "=============================================================="
 
 # ------------------------------------------------------------------------------
@@ -148,7 +152,7 @@ fi
 hdr "SEC-04  Client-side trust boundary (authn/authz in browser storage)"
 # OWASP A01 | ISO A.5.15 | NIST AC-3
 # ------------------------------------------------------------------------------
-CLIENT_AUTH_HITS="$(scan_targets | xargs -r grep -nEo "(localStorage|sessionStorage)\.(get|set)Item\(['\"][^'\"]*(user|session|role|auth|admin|perm)[^'\"]*['\"]" 2>/dev/null | cut -c1-140)"
+CLIENT_AUTH_HITS="$(code_targets | xargs -r grep -nEo "(localStorage|sessionStorage)\.(get|set)Item\(['\"][^'\"]*(user|session|role|auth|admin|perm)[^'\"]*['\"]" 2>/dev/null | cut -c1-140)"
 if [ -n "$CLIENT_AUTH_HITS" ]; then
   finding HIGH "SEC-04" "Identity, role or session state held in browser storage" \
     "$(printf '%s' "$CLIENT_AUTH_HITS" | head -12)
@@ -181,7 +185,7 @@ while IFS= read -r f; do
     XSS_FILES="${XSS_FILES}${f} (${n} sinks, no output encoder defined)
 "
   fi
-done <<< "$(scan_targets)"
+done <<< "$(code_targets)"
 if [ -n "$XSS_FILES" ]; then
   finding HIGH "SEC-05" "innerHTML assignment without a defined output encoder" \
     "$(printf '%s' "$XSS_FILES")
@@ -256,7 +260,9 @@ fi
 hdr "SEC-10  Personal data exposure (Jamaica DPA 2020)"
 # DPA 2020 Eighth Standard | ISO A.8.12 | NIST SC-28
 # ------------------------------------------------------------------------------
-PII_FILES="$(find . -path ./.git -prune -o -type f \( -name '*.csv' -o -name '*.xlsx' -o -name '*.db' -o -name '*.sqlite*' \) -print 2>/dev/null)"
+# ./.claude/skills holds vendored design-tool lookup tables (colours, fonts, icons),
+# reviewed 2026-12-28: no personal data. Data files anywhere else still block.
+PII_FILES="$(find . -path ./.git -prune -o -path ./.claude/skills -prune -o -type f \( -name '*.csv' -o -name '*.xlsx' -o -name '*.db' -o -name '*.sqlite*' \) -print 2>/dev/null)"
 if [ -n "$PII_FILES" ]; then
   finding HIGH "SEC-10" "Data file present in repository — verify it holds no personal data" \
     "$PII_FILES

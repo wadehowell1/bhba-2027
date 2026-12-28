@@ -321,6 +321,12 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 15% 0%,rgb
 <div id="toast"></div>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escJs(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));}
+
 // ═══════════════════════════════════════════════════════
 // GAME STATE — BHBA 2026 COMPLIANT v2.0
 // ═══════════════════════════════════════════════════════
@@ -364,8 +370,8 @@ function renderSetup(ti){
   const el=document.getElementById(`pl-${ti}`);el.innerHTML='';
   PS[ti].forEach((p,i)=>{
     const r=document.createElement('div');r.className='player-row';
-    r.innerHTML=`<input class="jersey" type="text" placeholder="#" maxlength="3" value="${p.j}" oninput="PS[${ti}][${i}].j=this.value">
-      <input class="name" type="text" placeholder="Player name" value="${p.n}" oninput="PS[${ti}][${i}].n=this.value">
+    r.innerHTML=`<input class="jersey" type="text" placeholder="#" maxlength="3" value="${esc(p.j)}" oninput="PS[${ti}][${i}].j=this.value">
+      <input class="name" type="text" placeholder="Player name" value="${esc(p.n)}" oninput="PS[${ti}][${i}].n=this.value">
       <label class="flag"><input type="checkbox" ${p.nbl?'checked':''} onchange="PS[${ti}][${i}].nbl=this.checked"> NBL</label>
       <button style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:0 4px" onclick="removePlayer(${ti},${i})">✕</button>`;
     el.appendChild(r);
@@ -617,21 +623,21 @@ function showSummary(w,reason){
   let html='';
   [0,1].forEach(ti=>{
     const t=G.teams[ti];
-    html+=`<h3 style="color:var(--gold);margin:12px 0 6px">${t.name}</h3>
+    html+=`<h3 style="color:var(--gold);margin:12px 0 6px">${esc(t.name)}</h3>
     <table class="sum-table"><thead><tr><th>#</th><th>Player</th><th>PTS</th><th>1FG</th><th>2FG</th><th>FT</th><th>F</th><th>STL</th><th>BLK</th><th>AST</th><th>TO</th></tr></thead><tbody>`;
     t.players.forEach(p=>{
-      html+=`<tr><td>${p.jersey}</td><td>${p.name}${p.isNBL?'★':''}</td><td><b>${p.pts}</b></td><td>${p.fg1}</td><td>${p.fg2}</td><td>${p.ft}</td><td>${p.fouls}</td><td>${p.steals}</td><td>${p.blocks}</td><td>${p.assists}</td><td>${p.turnovers}</td></tr>`;
+      html+=`<tr><td>${esc(p.jersey)}</td><td>${esc(p.name)}${p.isNBL?'★':''}</td><td><b>${p.pts}</b></td><td>${p.fg1}</td><td>${p.fg2}</td><td>${p.ft}</td><td>${p.fouls}</td><td>${p.steals}</td><td>${p.blocks}</td><td>${p.assists}</td><td>${p.turnovers}</td></tr>`;
     });
     html+='</tbody></table>';
   });
   html+=`<h3 style="color:var(--gold);margin:12px 0 6px">Period Breakdown</h3>
   <table class="sum-table"><thead><tr><th>Team</th><th>H1</th><th>H2</th>${G.isOT?'<th>OT</th>':''}<th>Total</th></tr></thead><tbody>`;
   [0,1].forEach(ti=>{
-    html+=`<tr><td>${G.teams[ti].name}</td><td>${G.halfScore[0][ti]||0}</td><td>${G.halfScore[1]?G.halfScore[1][ti]||0:0}</td>${G.isOT?`<td>${G.otScore[ti]}</td>`:''}<td><b>${G.score[ti]}</b></td></tr>`;
+    html+=`<tr><td>${esc(G.teams[ti].name)}</td><td>${G.halfScore[0][ti]||0}</td><td>${G.halfScore[1]?G.halfScore[1][ti]||0:0}</td>${G.isOT?`<td>${G.otScore[ti]}</td>`:''}<td><b>${G.score[ti]}</b></td></tr>`;
   });
   html+=`</tbody></table><h3 style="color:var(--gold);margin:12px 0 6px">Event Log</h3>
   <div style="background:var(--card);border-radius:6px;padding:8px;font-size:11px;color:var(--lgrey);max-height:200px;overflow-y:auto">
-  ${G.events.map(e=>`<div>${e}</div>`).join('')}</div>`;
+  ${G.events.map(e=>`<div>${esc(e)}</div>`).join('')}</div>`;
   document.getElementById('sum-tables').innerHTML=html;
 }
 
@@ -658,13 +664,13 @@ function renderPlayers(){
       b.className='player-btn'+(p.onCourt?' on-court':'')+(p.fouledOut?' fouled-out':'')+(p.isNBL?' nbl':'');
       b.disabled=p.fouledOut;
       const fc=p.fouls>=G.FOUL_OUT?' out':p.fouls>=3?' warn':'';
-      b.innerHTML=`<span class="p-jersey">${p.jersey}</span><span class="p-name">${p.name}${p.isNBL?'<span style="color:var(--gold);font-size:9px"> ★</span>':''}</span><span class="p-pts">${p.pts}</span><span class="p-fouls${fc}">${p.fouls}F</span>`;
+      b.innerHTML=`<span class="p-jersey">${esc(p.jersey)}</span><span class="p-name">${esc(p.name)}${p.isNBL?'<span style="color:var(--gold);font-size:9px"> ★</span>':''}</span><span class="p-pts">${p.pts}</span><span class="p-fouls${fc}">${p.fouls}F</span>`;
       b.onclick=()=>openModal(ti,pi);
       el.appendChild(b);
     });
   });
 }
-function renderEvLog(){const el=document.getElementById('event-log');el.innerHTML=G.events.slice(-15).reverse().map(e=>`<div class="log-row">${e}</div>`).join('');}
+function renderEvLog(){const el=document.getElementById('event-log');el.innerHTML=G.events.slice(-15).reverse().map(e=>`<div class="log-row">${esc(e)}</div>`).join('');}
 function logEv(msg){G.events.push(msg);renderEvLog();}
 function fmtT(){const m=Math.floor(G.gameClock/60),s=G.gameClock%60;return`[${G.isOT?'OT':'H'+G.half} ${m}:${s.toString().padStart(2,'0')}]`;}
 

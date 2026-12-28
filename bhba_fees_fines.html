@@ -545,6 +545,11 @@ footer strong{color:var(--gold)}
 </footer>
 
 <script>
+// ── OUTPUT ENCODING (SEC-05) ─ every stored or typed value goes through these before innerHTML
+// esc()   : HTML text and quoted attributes
+// escJs() : a value inside a quoted string in an inline on* handler
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
 // Seed NBL teams to localStorage (same seed as portal, idempotent)
 const NBL_TEAMS_SEED=[
   'Urban Knights','Tivoli Wizards','St. George\'s Slayers','Majesty Gardens Legends',
@@ -576,7 +581,7 @@ if(confirmed.length){
   if(earliest?.confirmedAt){
     const d=new Date(earliest.confirmedAt);
     document.querySelectorAll('.eff-date strong').forEach((el,i)=>{
-      if(i===0)el.nextSibling&&(el.parentNode.innerHTML=`📅 <strong>Effective Date:</strong> ${d.toLocaleDateString('en-JM',{year:'numeric',month:'long',day:'numeric'})} (First team confirmed)`);
+      if(i===0)el.nextSibling&&(el.parentNode.innerHTML=`📅 <strong>Effective Date:</strong> ${esc(d.toLocaleDateString('en-JM',{year:'numeric',month:'long',day:'numeric'}))} (First team confirmed)`);
     });
   }
 }
