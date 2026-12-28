@@ -5,14 +5,17 @@ Produced by `python3 tools/security_gate.py` against `main` on 2026-11-19.
 This is the findings register. The governance policy lives in [`SECURITY.md`](SECURITY.md)
 and is not changed by this document.
 
-**Status: BLOCKED — 2 blockers, 48 high.** These pages are already deployed, so these
+**Status when first produced: BLOCKED — 2 blockers, 48 high. Both blockers are now closed; the high findings on
+sign-in remain open.** These pages are already deployed, so these
 are live exposures rather than pre-launch theory. The API-key blocker below was first
 reported on 2026-11-03 and is unchanged. The seeded-administrator blocker was closed on
 2026-11-19 and is recorded in "Closed" at the foot of this document.
 
 ---
 
-## 1. Shared API key hardcoded in browser-served HTML — BLOCKER
+## 1. Shared API key hardcoded in browser-served HTML — CLOSED 2026-12-28
+
+*Resolution is recorded in "Closed" at the foot of this document. The original finding follows.*
 
 Four sites across two files, both served to the browser, sent to the Google Apps
 Script relay:
@@ -106,6 +109,20 @@ a live portal.
 ---
 
 # Closed
+
+## Shared relay API key — BLOCKER, closed 2026-12-28
+
+- Both relay addresses ever published in this repository are closed: requested from
+  outside the owner's account, each returns an error instead of running the script. The
+  owner is to confirm that the project's third deployment is archived too.
+- The key and the relay address are removed from `bhba_sysadmin_hub.html` and
+  `bhba_comms.html`. Email from those pages stays off until a relay exists that verifies
+  the signed-in user on the server.
+- The key was not purged from history. It no longer opens anything, and rewriting history
+  would break existing clones and branches. The known historical matches are listed one by
+  one in `.gitleaksignore`; any new match still fails the scan.
+- The relay's execution log showed no send requests for the seven days before closure.
+  Earlier use was not checked.
 
 ## Seeded administrator credential — BLOCKER, closed 2026-11-19
 

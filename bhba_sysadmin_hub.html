@@ -240,42 +240,13 @@
 
   <script>
     // ─────────────────────────────────────────────
-    // RELAY CONFIG — fetch() replaces google.script.run
-    // Works on any static host (GitHub Pages, CDN, etc.)
+    // EMAIL RELAY — RETIRED 2026-12-28 (SEC-02)
+    // The public relay was archived. Do not put a relay address or shared key back
+    // in this file: anything here is public. A replacement must verify the signed-in
+    // user on the server.
     // ─────────────────────────────────────────────
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzD0MsmstRvWhq7nS6thuPpBWA09Kd6Zq8ChUip681VfqCYlj3z-7WVzOYRIfoVTwiefQ/exec';
-    const RELAY_TIMEOUT_MS = 30000;
-
-    // Core relay call — POST to Apps Script, follow the echo redirect
-    async function relayPost(payload) {
-      const ctrl = new AbortController();
-      const tid  = setTimeout(() => ctrl.abort(), RELAY_TIMEOUT_MS);
-      try {
-        // Step 1: POST — Apps Script returns 302 to echo URL
-        const r1 = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          redirect: 'follow',
-          signal: ctrl.signal
-        });
-        clearTimeout(tid);
-        // Try to parse JSON response
-        const text = await r1.text();
-        try { return JSON.parse(text); } catch { return { status: 'sent', message: text }; }
-      } catch (err) {
-        clearTimeout(tid);
-        if (err.name === 'AbortError') throw new Error('Request timed out after 30s');
-        // Fallback: no-cors (response unreadable — optimistic)
-        try {
-          await fetch(SCRIPT_URL, {
-            method: 'POST', mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          return { status: 'success', message: 'Sent (no-cors)' };
-        } catch (e2) { throw e2; }
-      }
+    async function relayPost() {
+      throw new Error('Email is currently unavailable. Please contact the BHBA office directly.');
     }
 
     let cachedPasscode = "";
@@ -379,8 +350,7 @@
           to: 'bhbasysadmin@gmail.com',
           subject: `[HelpDesk] ${subject}`,
           body,
-          isHtml: false,
-          apiKey: 'BHBA-2027-COMMS-KEY'
+          isHtml: false
         });
         const ok = resp.status === 'success' || resp.status === 'sent' || resp.message?.toLowerCase().includes('success');
         if (ok) {
@@ -411,8 +381,7 @@
       try {
         const resp = await relayPost({
           action: 'getMessages',
-          passcode: code,
-          apiKey: 'BHBA-2027-COMMS-KEY'
+          passcode: code
         });
         if (resp.success) {
           cachedPasscode = code;
@@ -464,8 +433,7 @@
       try {
         const resp = await relayPost({
           action: 'getMessages',
-          passcode: cachedPasscode,
-          apiKey: 'BHBA-2027-COMMS-KEY'
+          passcode: cachedPasscode
         });
         if (resp.success) {
           allMessages = resp.data || [];
