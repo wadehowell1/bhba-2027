@@ -1,0 +1,11 @@
+# Accepted historical matches, reviewed 2026-12-28. Exact fingerprints only: any other match still fails.
+#
+# Retired relay key. Both relay addresses published in this repository were closed on 2026-12-28.
+cfb4179326cee934386e4efd3d395535f883c63e:docs/security/BHBA-2027-Security-Assessment-v1.0.md:generic-api-key:53
+d9891c2bc0294673c5d666f560871906a810554b:bhba_sysadmin_hub.html:generic-api-key:371
+d9891c2bc0294673c5d666f560871906a810554b:bhba_sysadmin_hub.html:generic-api-key:403
+d9891c2bc0294673c5d666f560871906a810554b:bhba_sysadmin_hub.html:generic-api-key:456
+9979662cdefc56598bcd4010e96c71a02832e0fc:bhba_comms.html:generic-api-key:612
+#
+# Not a login credential: part of a Google Photos album link displayed on the public MVP page.
+7d714d08b26bc9f72fee62befb260e4dbb2c16ef:bhba_mvp.html:generic-api-key:411
